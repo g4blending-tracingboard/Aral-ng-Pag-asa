@@ -77,7 +77,7 @@
   .pk.on { box-shadow: 0 0 0 3px var(--accent); }
   .pk.done { background: var(--good); color: #fff; }
   .row.trow { grid-template-columns: repeat(3, 1fr); }
-  .trow .btn.alt { grid-column: 1 / -1; order: -1; }
+  .trow #tsubmit { grid-column: 1 / -1; order: -1; }
 
   .clue { background: var(--card); border-radius: 22px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; box-shadow: 0 5px 0 rgba(0,0,0,.08); }
   .pic { font-size: 3rem; line-height: 1; }
@@ -247,15 +247,16 @@
         <canvas id="tInk" role="img" aria-label="Tracing area. Draw over the dotted letter with your finger."></canvas>
       </div>
     </section>
-    <div class="msg" id="tmsg" role="status" aria-live="polite">Trace the dotted letter with your finger.</div>
+    <div class="msg" id="tmsg" role="status" aria-live="polite">Trace the dotted letter, then tap Submit.</div>
     <div class="picker" id="picker" role="group" aria-label="Choose a letter"></div>
     <div class="row trow">
+      <button class="btn" id="tsubmit" type="button">✔ Submit</button>
       <button class="btn alt" id="tnext" type="button">Next letter ➜</button>
       <button class="btn ghost" id="thear" type="button">🔊 Hear</button>
       <button class="btn ghost" id="tclear" type="button">↺ Clear</button>
       <button class="btn ghost" id="tcase" type="button" aria-label="Switch between small and capital letters">Aa</button>
     </div>
-    <div class="note">Trace over the dots. Tap a letter in the row to pick another one.</div>
+    <div class="note">Trace over the dots, then tap Submit. Tap a letter in the row to pick another one.</div>
   </div>
 </main>
 
@@ -282,7 +283,7 @@
   var VEHICLES = [["🚂","🚉"],["🚗","🏠"],["🚌","🏫"],["🚜","🌾"],["🚓","🏛️"],["🚒","🔥"]];
   var CONS = "bcdfghjklmnprstvwx".split("");
   var VOW = "aeiou".split("");
-  var SOUND = { a:"ah", b:"buh", c:"kuh", d:"duh", e:"eh", f:"fuh", g:"gah", h:"huh", i:"ee", j:"juh", k:"kuh", l:"lah", m:"hmm", n:"nah", o:"ooh", p:"puh", q:"kuh", r:"rah", s:"suh", t:"tuh", u:"uh", v:"vuh", w:"wah", x:"xuh", y:"yuh", z:"zah" };
+  var SOUND = { a:"ah", b:"buh", c:"kuh", d:"duh", e:"eh", f:"fuh", g:"gah", h:"huh", i:"ee", j:"juh", k:"kuh", l:"lah", m:"hmm", n:"nah", o:"ooh", p:"puh", q:"kuh", r:"rah", s:"suh", t:"tuh", u:"ooh", v:"vuh", w:"wah", x:"xuh", y:"yuh", z:"zah" };
   var STOPS = [6, 24.7, 46, 67.3, 90];
 
   var order = [], wi = -1, target = "", opts = [[], [], []], slot = [0, 0, 0], step = 0, done = 0, muted = false, busy = false, voice = null, won = false, drag = null, view = "blend", hintUsed = false, got = {};
@@ -627,6 +628,32 @@
     try { picker.scrollTo({ left: left, behavior: "smooth" }); } catch (e) { picker.scrollLeft = left; }
   }
 
+  var tPts = [];
+  // Zhang-Suen thinning: shrinks the letter shape to a 1-pixel centre line
+  function thinMask(m, w, h) {
+    var changed = true, step, list, x, y, i, n;
+    function nb(i) { return [m[i - w], m[i - w + 1], m[i + 1], m[i + w + 1], m[i + w], m[i + w - 1], m[i - 1], m[i - w - 1]]; }
+    while (changed) {
+      changed = false;
+      for (step = 0; step < 2; step++) {
+        list = [];
+        for (y = 1; y < h - 1; y++) for (x = 1; x < w - 1; x++) {
+          i = y * w + x;
+          if (!m[i]) continue;
+          n = nb(i);
+          var B = n[0] + n[1] + n[2] + n[3] + n[4] + n[5] + n[6] + n[7], A = 0;
+          if (B < 2 || B > 6) continue;
+          for (var k = 0; k < 8; k++) if (!n[k] && n[(k + 1) % 8]) A++;
+          if (A !== 1) continue;
+          if (step === 0) { if (n[0] * n[2] * n[4] || n[2] * n[4] * n[6]) continue; }
+          else { if (n[0] * n[2] * n[6] || n[0] * n[4] * n[6]) continue; }
+          list.push(i);
+        }
+        if (list.length) { changed = true; list.forEach(function (j) { m[j] = 0; }); }
+      }
+    }
+  }
+
   function prepCtx(ctx, size) {
     ctx.font = "700 " + size + "px Andika, 'Baloo 2', 'Trebuchet MS', system-ui, sans-serif";
     ctx.textAlign = "center"; ctx.textBaseline = "alphabetic";
@@ -651,10 +678,30 @@
 
     gctx.clearRect(0, 0, tw, th);
     gctx.fillStyle = "rgba(47,125,225,.12)"; gctx.fillText(ch, x, y);
-    gctx.setLineDash([1, 14]); gctx.lineCap = "round"; gctx.lineJoin = "round";
-    gctx.lineWidth = 5; gctx.strokeStyle = "#2f7de1"; gctx.strokeText(ch, x, y); gctx.setLineDash([]);
 
     prepCtx(bodyCtx, size); bodyCtx.fillStyle = "#000"; bodyCtx.fillText(ch, x, y);
+
+    // One dotted letter: a single line of dots down the middle of the letter
+    var bd = bodyCtx.getImageData(0, 0, mBody.width, mBody.height).data, bw = mBody.width;
+    var mask = new Uint8Array(tw * th);
+    for (var my = 0; my < th; my++) for (var mx = 0; mx < tw; mx++) {
+      mask[my * tw + mx] = bd[(Math.round(my * tdpr) * bw + Math.round(mx * tdpr)) * 4 + 3] > 100 ? 1 : 0;
+    }
+    thinMask(mask, tw, th);
+    var sp = Math.max(9, Math.round(tBrush * 0.5)), dr = Math.max(3, tBrush * 0.17);
+    tPts = [];
+    for (var sy = 0; sy < th; sy++) for (var sx = 0; sx < tw; sx++) {
+      if (!mask[sy * tw + sx]) continue;
+      var ok = true;
+      for (var k = 0; k < tPts.length; k++) {
+        var ddx = tPts[k][0] - sx, ddy = tPts[k][1] - sy;
+        if (ddx * ddx + ddy * ddy < sp * sp) { ok = false; break; }
+      }
+      if (ok) tPts.push([sx, sy]);
+    }
+    gctx.fillStyle = "#2f7de1";
+    tPts.forEach(function (pt) { gctx.beginPath(); gctx.arc(pt[0], pt[1], dr, 0, Math.PI * 2); gctx.fill(); });
+
     prepCtx(allowCtx, size); allowCtx.fillStyle = "#000"; allowCtx.fillText(ch, x, y);
     allowCtx.lineWidth = tBrush * 1.5; allowCtx.lineJoin = "round"; allowCtx.strokeStyle = "#000"; allowCtx.strokeText(ch, x, y);
     clearInk();
@@ -663,7 +710,7 @@
 
   function selectLetter(l, speakIt) {
     cancelPraise(); tLetter = l; markPicker(); drawLetterSet();
-    tmsg.textContent = "Trace the dotted letter with your finger.";
+    tmsg.textContent = "Trace the dotted letter, then tap Submit.";
     scrollPicker();
     if (speakIt) tspeak(SOUND[l] || l);
   }
@@ -685,23 +732,32 @@
     tPaint.x = x; tPaint.y = y;
     e.preventDefault();
   });
-  function endTrace() { if (!tPaint) return; tPaint = null; evaluateTrace(); }
+  function endTrace() { if (!tPaint) return; tPaint = null; }
   cInk.addEventListener("pointerup", endTrace);
   cInk.addEventListener("pointercancel", endTrace);
+
+  $("tsubmit").addEventListener("click", function () {
+    if (tPaint || tSolved) return;
+    evaluateTrace();
+  });
 
   function evaluateTrace() {
     var W = cInk.width, H = cInk.height;
     var a = ictx.getImageData(0, 0, W, H).data, b = bodyCtx.getImageData(0, 0, W, H).data, c = allowCtx.getImageData(0, 0, W, H).data;
     var st = Math.max(2, Math.round(3 * tdpr));
-    var bt = 0, bh = 0, it = 0, io = 0;
+    var it = 0, io = 0, hits = 0;
     for (var y = 0; y < H; y += st) {
       for (var x = 0; x < W; x += st) {
-        var i = (y * W + x) * 4 + 3, on = a[i] > 60;
-        if (b[i] > 60) { bt++; if (on) bh++; }
-        if (on) { it++; if (c[i] <= 60) io++; }
+        var i = (y * W + x) * 4 + 3;
+        if (a[i] > 60) { it++; if (c[i] <= 60) io++; }
       }
     }
-    var cover = bt ? bh / bt : 0, spill = it ? io / it : 0;
+    tPts.forEach(function (pt) {
+      var j = (Math.round(pt[1] * tdpr) * W + Math.round(pt[0] * tdpr)) * 4 + 3;
+      if (a[j] > 60) hits++;
+    });
+    var cover = tPts.length ? hits / tPts.length : 0, spill = it ? io / it : 0;
+    if (it === 0) { tmsg.textContent = "Trace the dotted letter first, then tap Submit."; return; }
     if (spill > 0.45 && io > 150) {
       tmsg.textContent = "Stay on the dots. Let's try again!";
       pendingClear = setTimeout(function () { pendingClear = null; if (!tPaint) clearInk(); }, 800);
@@ -717,9 +773,9 @@
         btn: "Next letter ➜", onNext: function () { selectLetter(ALPHA[(ALPHA.indexOf(tLetter) + 1) % ALPHA.length], true); }
       });
     } else if (cover >= 0.4) {
-      tmsg.textContent = "Almost! Cover the rest of the dots.";
+      tmsg.textContent = "Almost! Cover the rest of the dots, then tap Submit.";
     } else {
-      tmsg.textContent = "Keep going! Follow the dots.";
+      tmsg.textContent = "Keep going! Follow the dots, then tap Submit.";
     }
   }
 
@@ -748,7 +804,7 @@
   $("tcase").addEventListener("click", function () {
     upper = !upper; this.textContent = upper ? "aA" : "Aa";
     markPicker(); drawLetterSet();
-    tmsg.textContent = "Trace the dotted letter with your finger.";
+    tmsg.textContent = "Trace the dotted letter, then tap Submit.";
   });
   window.addEventListener("resize", function () {
     if (view !== "trace" || tPaint) return;
