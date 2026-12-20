@@ -31,7 +31,7 @@ button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 .hero h1{margin:8px 0 2px;font-size:2.5rem;line-height:1.05;font-weight:800;color:var(--blue)}
 .hero p{margin:0 0 18px;font-size:1.05rem;opacity:.8}
 .play{width:100%;min-height:64px;font-size:1.7rem;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
-.how{margin:16px 0 0;text-align:left;font-size:.92rem;line-height:1.35}.how h3,.help summary{margin:0 0 4px;font-size:1.05rem;font-weight:800;color:var(--blue)}.how ol,.help ol{margin:0 0 8px;padding-left:22px}.tl{background:var(--soft);border-radius:14px;padding:8px 10px 2px}.ex{text-align:center;font:700 1.1rem var(--fl);margin-top:8px}.help summary{cursor:pointer}.help{font-size:.9rem;line-height:1.35}.icon.off{opacity:.4}
+.how{margin:16px 0 0;text-align:left;font-size:.92rem;line-height:1.35}.how h3,.help summary{margin:0 0 4px;font-size:1.05rem;font-weight:800;color:var(--blue)}.how ol,.help ol{margin:0 0 8px;padding-left:22px}.tl{background:var(--soft);border-radius:14px;padding:8px 10px 2px}.ex{text-align:center;font:700 1.1rem var(--fl);margin-top:8px}.help summary{cursor:pointer}.help{font-size:.9rem;line-height:1.35}.icon.off{opacity:.4}.dbtn{display:block;width:100%;margin:0 0 12px;min-height:70px;font-size:1.4rem}.dbtn small{display:block;font-size:.8rem;font-weight:600;opacity:.92}
 /* game */
 .top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .chip{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800}
@@ -86,6 +86,18 @@ button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
   </section>
 </main>
 
+<main class="wrap" id="diff" hidden>
+  <div class="banner">Group 4</div>
+  <section class="card hero">
+    <h1 style="font-size:2rem">Choose difficulty</h1>
+    <p>Pumili ng antas</p>
+    <button class="btn dbtn" type="button" data-d="easy" style="background:var(--good)">🌱 Easy · Madali<small>1 change · 1 palit · 10 words</small></button>
+    <button class="btn dbtn" type="button" data-d="medium">🌿 Medium · Katamtaman<small>2 changes · 2 palit · 10 words</small></button>
+    <button class="btn dbtn" type="button" data-d="hard" style="background:var(--red)">🔥 Hard · Mahirap<small>3 changes · 3 palit · 10 words</small></button>
+    <button class="btn ghost" id="back" type="button">← Back</button>
+  </section>
+</main>
+
 <main class="wrap" id="game" hidden>
   <div class="top">
     <button class="icon" id="home" type="button" aria-label="Back to main menu">🏠</button>
@@ -122,7 +134,10 @@ button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 
 <script>
 (function(){
-var LEVELS=[["sun","man"],["bed","mad"],["cap","map"],["pig","bat"],["hat","pit"],["pen","can"]];
+var SETS={easy:[["cap","map"],["cat","hat"],["dog","log"],["pig","big"],["bus","bug"],["hen","pen"],["red","bed"],["top","hop"],["cup","pup"],["sun","fun"]],
+medium:[["bed","mad"],["hat","pit"],["pen","can"],["dog","big"],["cat","bag"],["run","bus"],["fox","boy"],["sit","sad"],["tap","toy"],["hot","pop"]],
+hard:[["pig","bat"],["sun","man"],["cat","tub"],["bus","fan"],["bed","run"],["dog","net"],["hen","map"],["jet","pan"],["bug","wet"],["net","sad"]]};
+var NAMES={easy:"Easy",medium:"Medium",hard:"Hard"},LEVELS=SETS.easy,dname="Easy";
 /* Offline list of common three-letter words used to check each move. */
 var V=new Set(("act add age ago aid aim air all and ant any ape arm art ask ate bad bag ban bar bat bay bed bee beg bet bib big bin bit bow box boy bud bug bun bus but buy cab cad cam can cap car cat cop cot cow cry cub cup cut dad dam day den dew did dig dim dip dog dot dry dug ear eat egg end eye fan far fat fed fee fen few fig fin fit fix fly fog for fox fun fur gap gas gel gem get gig gin god got gum gun gut guy gym had ham has hat hay hen her hid him hip his hit hog hop hot how hub hug hum hut ice ill inn ink jam jar jaw jet jig job jog joy jug keg key kid kin kit lab lad lap law lay leg let lid lie lip lit log lot low mad man map mat max may men met mix mob mom mop mud mug nap net new nil nip nod not now nun nut oak odd off oil old one our out owl own pad pal pan pat paw pay pea peg pen pet pie pig pin pit pod pop pot pro pub pug pun pup put rag ram ran rap rat raw ray red rib rid rig rim rip rob rod rot row rub rug rum run sad sag sat saw say sea see set sew she shy sin sip sir sit six ski sky sob son sub sum sun tab tag tan tap tar tax tea ten the tie tin tip toe ton too top toy try tub tug two urn use van vet via vow wag war was wax way web wed wet who why wig win wit won wow yak yam yes yet you zip zoo med").split(" "));
 var $=function(i){return document.getElementById(i)};
@@ -152,15 +167,16 @@ document.addEventListener("click",startMusic,{once:true});
 document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.classList.contains("key"))sfx("key",b.getAttribute("data-l").charCodeAt(0)-97);else sfx("click")});
 document.addEventListener("visibilitychange",function(){if(document.hidden)stopMusic();else startMusic()});
 function diff(a,b){var n=0;for(var i=0;i<3;i++)if(a[i]!==b[i])n++;return n}
-function par(){return diff(LEVELS[li][0],LEVELS[li][1])}
+function dist(a,b){var q=[[a,0]],seen={};seen[a]=1;while(q.length){var x=q.shift(),w=x[0];if(w===b)return x[1];for(var i=0;i<3;i++)for(var c=97;c<123;c++){var n=w.slice(0,i)+String.fromCharCode(c)+w.slice(i+1);if(V.has(n)&&!seen[n]){seen[n]=1;q.push([n,x[1]+1])}}}return diff(a,b)}
+function par(){return dist(LEVELS[li][0],LEVELS[li][1])}
 function word(){return cur.join("")}
 function UP(s){return s.toUpperCase()}
 
-function show(which){$("menu").hidden=which!=="menu";$("game").hidden=which!=="game";window.scrollTo(0,0)}
+function show(which){$("menu").hidden=which!=="menu";$("diff").hidden=which!=="diff";$("game").hidden=which!=="game";window.scrollTo(0,0)}
 
 function load(){
   var L=LEVELS[li];cur=L[0].split("");sel=-1;moves=0;hist=[L[0]];lock=false;hinted=false;
-  $("lvl").textContent="Level "+(li+1)+" / "+LEVELS.length;
+  $("lvl").textContent=dname+" "+(li+1)+" / "+LEVELS.length;
   $("goal").textContent=UP(L[1]);$("score").textContent="⭐ "+total;
   $("msg").textContent="Tap a tile, then pick a letter. Goal: "+UP(L[1])+"\nPindutin ang tile, tapos pumili ng letra. Goal: "+UP(L[1]);
   render();speak(L[0]);
@@ -207,8 +223,8 @@ function win(){
   var last=li===LEVELS.length-1;
   open({title:moves<=par()?"Perfect!":stars===2?"Excellent!":"Good job!",stars:stars,chain:hist.map(UP).join(" → "),pts:"+"+p+" points",
     sub:moves+" round"+(moves===1?"":"s")+" · fewest possible is "+par()+(last?" · Total score: "+total:""),
-    btn:last?"🏠 Back to menu":"Next challenge ➜",say:moves<=par()?"Perfect!":"Good job!",
-    next:last?function(){li=0;total=0;pts=[];show("menu")}:function(){li++;load()}});
+    btn:last?"Choose difficulty ➜":"Next challenge ➜",say:moves<=par()?"Perfect!":"Good job!",
+    next:last?function(){li=0;total=0;pts=[];show("diff")}:function(){li++;load()}});
 }
 function open(o){
   $("pTitle").textContent=o.title;$("pBadge").textContent=o.stars===3?"🏆":"🏅";
@@ -234,7 +250,9 @@ $("hint").addEventListener("click",function(){
 });
 Array.prototype.forEach.call(document.querySelectorAll(".js-mute"),function(b){b.addEventListener("click",function(){muted=!muted;if(muted&&hasTTS)speechSynthesis.cancel();Array.prototype.forEach.call(document.querySelectorAll(".js-mute"),function(x){x.textContent=muted?"🔇":"🔊";x.setAttribute("aria-label",muted?"Voice and sounds off":"Voice and sounds on")})})});
 Array.prototype.forEach.call(document.querySelectorAll(".js-music"),function(b){b.addEventListener("click",function(){musicOn=!musicOn;if(musicOn)startMusic();else stopMusic();Array.prototype.forEach.call(document.querySelectorAll(".js-music"),function(x){x.classList.toggle("off",!musicOn);x.setAttribute("aria-label",musicOn?"Music on":"Music off")})})});
-$("play").addEventListener("click",function(){li=0;total=0;pts=[];show("game");load()});
+$("play").addEventListener("click",function(){show("diff")});
+$("back").addEventListener("click",function(){show("menu")});
+Array.prototype.forEach.call(document.querySelectorAll(".dbtn"),function(b){b.addEventListener("click",function(){var d=b.getAttribute("data-d");LEVELS=SETS[d];dname=NAMES[d];li=0;total=0;pts=[];show("game");load()})});
 $("home").addEventListener("click",function(){if(hasTTS)speechSynthesis.cancel();show("menu")});
 
 "abcdefghijklmnopqrstuvwxyz".split("").forEach(function(l){
