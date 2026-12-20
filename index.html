@@ -31,9 +31,9 @@ button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 .hero h1{margin:8px 0 2px;font-size:2.5rem;line-height:1.05;font-weight:800;color:var(--blue)}
 .hero p{margin:0 0 18px;font-size:1.05rem;opacity:.8}
 .play{width:100%;min-height:64px;font-size:1.7rem;background:var(--accent);animation:pulse 1.6s ease-in-out infinite}
-.how{margin:14px 0 0;font-size:.9rem;opacity:.75}
+.how{margin:16px 0 0;text-align:left;font-size:.92rem;line-height:1.35}.how h3,.help summary{margin:0 0 4px;font-size:1.05rem;font-weight:800;color:var(--blue)}.how ol,.help ol{margin:0 0 8px;padding-left:22px}.tl{background:var(--soft);border-radius:14px;padding:8px 10px 2px}.ex{text-align:center;font:700 1.1rem var(--fl);margin-top:8px}.help summary{cursor:pointer}.help{font-size:.9rem;line-height:1.35}.icon.off{opacity:.4}
 /* game */
-.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.top{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}
 .chip{background:var(--card);border-radius:999px;padding:6px 14px;font-weight:800}
 .goalrow{display:flex;align-items:center;gap:10px;justify-content:space-between}
 .goalrow b{font:700 1.8rem var(--fl);letter-spacing:3px;color:var(--good)}
@@ -44,7 +44,7 @@ button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 .tile{border:0;cursor:pointer;border-radius:18px;background:#fff;aspect-ratio:3/4;font:700 3.6rem var(--fl);color:var(--blue);box-shadow:0 5px 0 var(--blue),inset 0 0 0 3px var(--blue)}
 .tile.sel{background:var(--soft);color:var(--accent);box-shadow:0 5px 0 var(--accent),inset 0 0 0 4px var(--accent);transform:translateY(-3px)}
 .tile.flip{animation:flip .4s ease}.tile.shake{animation:shake .4s}
-.msg{text-align:center;font-size:1.05rem;font-weight:800;min-height:2.8em;display:flex;align-items:center;justify-content:center;background:rgba(255,253,246,.92);border-radius:14px;padding:4px 12px}
+.msg{white-space:pre-line;text-align:center;font-size:1.05rem;font-weight:800;min-height:2.8em;display:flex;align-items:center;justify-content:center;background:rgba(255,253,246,.92);border-radius:14px;padding:4px 12px}
 .keys{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
 .key{min-height:44px;border:0;border-radius:12px;background:var(--card);color:var(--ink);cursor:pointer;font:700 1.25rem var(--fl);box-shadow:0 3px 0 rgba(0,0,0,.12)}
 .key.vow{color:var(--red)}
@@ -76,21 +76,22 @@ button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
 <div id="app">
 <main class="wrap" id="menu">
   <div class="banner">Group 4</div>
+  <div class="top" style="justify-content:flex-end"><button class="icon js-mute" type="button" aria-label="Voice and sounds on">🔊</button><button class="icon js-music" type="button" aria-label="Music on">🎵</button></div>
   <section class="card hero">
     <div class="big" aria-hidden="true">🌱📖</div>
     <h1>Aral ng Pag-asa</h1>
     <p>Word Ladder: change one letter at a time!</p>
     <button class="btn play" id="play" type="button">▶ Play</button>
-    <p class="how">Example: PEN → PIN → PAN → CAN</p>
+    <div class="how"><h3>How to play</h3><ol><li>Change <b>one letter</b> at a time to turn the start word into the goal word.</li><li>Every new word must be a <b>real word</b>.</li><li>Fewer rounds = <b>more points</b>!</li></ol><div class="tl"><h3>Paano maglaro</h3><ol><li>Palitan ang <b>isang letra</b> bawat round hanggang maging goal word ang panimulang salita.</li><li>Dapat <b>tunay na salita</b> ang bawat bagong salita.</li><li>Mas kaunting round = <b>mas maraming puntos</b>!</li></ol></div><div class="ex">Example / Halimbawa: PEN → PIN → PAN → CAN</div></div>
   </section>
 </main>
 
 <main class="wrap" id="game" hidden>
   <div class="top">
     <button class="icon" id="home" type="button" aria-label="Back to main menu">🏠</button>
-    <div class="chip" id="lvl">Challenge 1 / 6</div>
+    <div class="chip" id="lvl">Level 1 / 6</div>
     <div class="chip" id="score">⭐ 0</div>
-    <button class="icon" id="mute" type="button" aria-label="Voice on">🔊</button>
+    <button class="icon js-mute" type="button" aria-label="Voice and sounds on">🔊</button><button class="icon js-music" type="button" aria-label="Music on">🎵</button>
   </div>
   <section class="card">
     <div class="goalrow"><div>Goal: <b id="goal"></b></div><button class="hear" id="hear" type="button">🔊 Hear</button></div>
@@ -103,6 +104,7 @@ button:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
   <div class="msg" id="msg" role="status" aria-live="polite"></div>
   <div class="keys" id="keys" role="group" aria-label="Pick a new letter"></div>
   <div class="row"><button class="btn ghost" id="restart" type="button">↺ Restart</button><button class="btn alt" id="hint" type="button">💡 Hint</button></div>
+  <details class="card help" open><summary>❓ How to play · Paano maglaro</summary><ol><li>Tap a tile, then pick a new letter.</li><li>Change <b>one letter</b> at a time. Every word must be <b>real</b>.</li><li>Reach the goal in <b>fewer rounds</b> for more points!</li></ol><div class="tl"><ol><li>Pindutin ang tile, tapos pumili ng bagong letra.</li><li>Palitan ang <b>isang letra</b> bawat round. Dapat <b>tunay na salita</b> ang bawat isa.</li><li>Abutin ang goal sa <b>mas kaunting round</b> para sa mas maraming puntos!</li></ol></div></details>
 </main>
 </div>
 
@@ -130,6 +132,25 @@ function pickVoice(){if(!hasTTS)return;var v=speechSynthesis.getVoices();voice=v
 if(hasTTS){pickVoice();speechSynthesis.onvoiceschanged=pickVoice}
 function speak(t,rate){if(muted||!hasTTS)return;try{speechSynthesis.cancel();var u=new SpeechSynthesisUtterance(t);if(voice)u.voice=voice;u.lang=(voice&&voice.lang)||"en-US";u.rate=rate||.8;u.pitch=1.2;speechSynthesis.speak(u)}catch(e){}}
 function sleep(ms){return new Promise(function(r){setTimeout(r,ms)})}
+/* ---- cute sound effects and background music (Web Audio, no files needed) ---- */
+var actx=null,sfxG=null,musG=null,musicOn=true,musicTimer=null,nextT=0,mi=0;
+var MEL=[523.25,659.25,783.99,659.25,880,783.99,659.25,587.33,523.25,587.33,659.25,783.99,659.25,587.33,523.25,0],BASS=[130.81,174.61,196,164.81];
+function ctx(){try{if(!actx){actx=new(window.AudioContext||window.webkitAudioContext)();sfxG=actx.createGain();sfxG.gain.value=.5;sfxG.connect(actx.destination);musG=actx.createGain();musG.gain.value=.22;musG.connect(actx.destination)}if(actx.state==="suspended")actx.resume()}catch(e){return null}return actx}
+function tone(f,t0,d,type,vol,dest,to){var o=actx.createOscillator(),g=actx.createGain();o.type=type;o.frequency.setValueAtTime(f,t0);if(to)o.frequency.exponentialRampToValueAtTime(to,t0+d);g.gain.setValueAtTime(.0001,t0);g.gain.exponentialRampToValueAtTime(vol,t0+.015);g.gain.exponentialRampToValueAtTime(.0001,t0+d);o.connect(g);g.connect(dest);o.start(t0);o.stop(t0+d+.03)}
+function sfx(kind,n){
+  if(muted||!ctx())return;var t=actx.currentTime;
+  if(kind==="click")tone(700,t,.09,"sine",.3,sfxG,1150);
+  else if(kind==="key")tone(500+n*20,t,.1,"triangle",.3,sfxG,900+n*20);
+  else if(kind==="good")[660,880,1320].forEach(function(f,i){tone(f,t+i*.08,.2,"sine",.28,sfxG)});
+  else if(kind==="bad")tone(320,t,.3,"square",.1,sfxG,140);
+  else if(kind==="win")[523,659,784,1047,1319,1568].forEach(function(f,i){tone(f,t+i*.1,.25,"triangle",.3,sfxG)});
+}
+function musicStep(){while(nextT<actx.currentTime+.4){var f=MEL[mi%16];if(f)tone(f,nextT,.28,"triangle",.5,musG);if(mi%4===0)tone(BASS[(mi/4)%4],nextT,1.1,"sine",.6,musG);mi++;nextT+=.3}}
+function startMusic(){if(!musicOn||musicTimer||!ctx())return;nextT=actx.currentTime+.1;musicTimer=setInterval(musicStep,120)}
+function stopMusic(){clearInterval(musicTimer);musicTimer=null}
+document.addEventListener("click",startMusic,{once:true});
+document.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;if(b.classList.contains("key"))sfx("key",b.getAttribute("data-l").charCodeAt(0)-97);else sfx("click")});
+document.addEventListener("visibilitychange",function(){if(document.hidden)stopMusic();else startMusic()});
 function diff(a,b){var n=0;for(var i=0;i<3;i++)if(a[i]!==b[i])n++;return n}
 function par(){return diff(LEVELS[li][0],LEVELS[li][1])}
 function word(){return cur.join("")}
@@ -139,9 +160,9 @@ function show(which){$("menu").hidden=which!=="menu";$("game").hidden=which!=="g
 
 function load(){
   var L=LEVELS[li];cur=L[0].split("");sel=-1;moves=0;hist=[L[0]];lock=false;hinted=false;
-  $("lvl").textContent="Challenge "+(li+1)+" / "+LEVELS.length;
+  $("lvl").textContent="Level "+(li+1)+" / "+LEVELS.length;
   $("goal").textContent=UP(L[1]);$("score").textContent="⭐ "+total;
-  $("msg").textContent="Tap a letter tile, then pick a new letter. Goal: "+UP(L[1])+" in "+par()+" or more rounds!";
+  $("msg").textContent="Tap a tile, then pick a letter. Goal: "+UP(L[1])+"\nPindutin ang tile, tapos pumili ng letra. Goal: "+UP(L[1]);
   render();speak(L[0]);
 }
 function render(){
@@ -172,16 +193,16 @@ $("keys").addEventListener("click",function(e){
   var n=cur.slice();n[sel]=l;var w=n.join(""),i=sel;
   if(!V.has(w)){
     var el=$("tiles").children[i];el.classList.remove("shake");void el.offsetWidth;el.classList.add("shake");
-    $("msg").textContent="Hmm, “"+UP(w)+"” isn’t a word. Try another letter! (This doesn’t count as a round.)";
+    sfx("bad");$("msg").textContent="Hmm, “"+UP(w)+"” isn’t a word. Try another letter!\nHmm, hindi salita ang “"+UP(w)+"”. Subukan ang ibang letra!";
     return;
   }
-  cur=n;moves++;hist.push(w);sel=-1;render();flipTile(i);speak(w);
-  if(w===LEVELS[li][1]){lock=true;$("msg").textContent=UP(w)+"! You made it! 🎉";sparkle(10);setTimeout(win,1300)}
+  cur=n;moves++;hist.push(w);sel=-1;render();flipTile(i);speak(w);setTimeout(function(){sfx("good")},120);
+  if(w===LEVELS[li][1]){lock=true;setTimeout(function(){sfx("win")},700);$("msg").textContent=UP(w)+"! You made it! 🎉\nNagawa mo! 🎉";sparkle(10);setTimeout(win,1300)}
   else $("msg").textContent=UP(w)+"! Good word. Keep going toward "+UP(LEVELS[li][1])+".";
 });
 function calcPts(){var p=par();return moves<=p?100:Math.max(20,100-25*(moves-p))}
 function win(){
-  var p=calcPts(),stars=moves<=par()?3:moves<=par()+1?2:1;
+  var p=calcPts(),stars=moves<=3?3:moves<=6?2:1;
   total+=p;pts[li]=p;$("score").textContent="⭐ "+total;
   var last=li===LEVELS.length-1;
   open({title:moves<=par()?"Perfect!":stars===2?"Excellent!":"Good job!",stars:stars,chain:hist.map(UP).join(" → "),pts:"+"+p+" points",
@@ -211,7 +232,8 @@ $("hint").addEventListener("click",function(){
   for(i=0;i<3;i++)if(cur[i]===LEVELS[li][0][i]||1){}
   $("msg").textContent="Hint: no direct jump works yet. Try changing a letter that makes a new word, like a vowel!";
 });
-$("mute").addEventListener("click",function(){muted=!muted;this.textContent=muted?"🔇":"🔊";this.setAttribute("aria-label",muted?"Voice off":"Voice on");if(muted&&hasTTS)speechSynthesis.cancel()});
+Array.prototype.forEach.call(document.querySelectorAll(".js-mute"),function(b){b.addEventListener("click",function(){muted=!muted;if(muted&&hasTTS)speechSynthesis.cancel();Array.prototype.forEach.call(document.querySelectorAll(".js-mute"),function(x){x.textContent=muted?"🔇":"🔊";x.setAttribute("aria-label",muted?"Voice and sounds off":"Voice and sounds on")})})});
+Array.prototype.forEach.call(document.querySelectorAll(".js-music"),function(b){b.addEventListener("click",function(){musicOn=!musicOn;if(musicOn)startMusic();else stopMusic();Array.prototype.forEach.call(document.querySelectorAll(".js-music"),function(x){x.classList.toggle("off",!musicOn);x.setAttribute("aria-label",musicOn?"Music on":"Music off")})})});
 $("play").addEventListener("click",function(){li=0;total=0;pts=[];show("game");load()});
 $("home").addEventListener("click",function(){if(hasTTS)speechSynthesis.cancel();show("menu")});
 
